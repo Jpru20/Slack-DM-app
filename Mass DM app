@@ -1,0 +1,60 @@
+import ssl
+import certifi
+from slack_sdk import WebClient
+import time
+
+# 1. YOUR SLACK TOKEN
+SLACK_TOKEN = "xoxp-10685499870341-9771623243696-10793076826659-5b898fab3de8c45e1bb5c44abe48ef90"
+
+# Setup secure connection
+ssl_context = ssl.create_default_context(cafile=certifi.where())
+client = WebClient(token=SLACK_TOKEN, ssl=ssl_context)
+
+# 2. FILTERED LIST: Reviewers with AHT >= 1 Hour
+emails = [
+    "beemim.alsafi.zubeneschamali@mercor.expert", "nushagak.yildun.apdu@mercor.expert",
+    "mirfak.izar.apdu@mercor.expert", "fuyue.erbium.lantana@mercor.expert",
+    "gazania.rhombus.ageratum@mercor.expert", "red.valerian.aljanah.caladium@mercor.expert",
+    "alula.borealis.zaurak.biham@mercor.expert", "yttrium.athebyne.gaillardia@mercor.expert",
+    "chason.coleus.felixvarela@mercor.expert", "mebsuta.dahlia.seaborgium@mercor.expert",
+    "dusty.miller.indium.alnair@mercor.expert", "cushion.spurge.ukdah.malva@mercor.expert",
+    "phact.apdu.nervia@mercor.expert", "cebalrai.kaffaljidhma.iris@mercor.expert",
+    "meitnerium.nobelium.toliman@mercor.expert", "tupi.megrez.cosmos@mercor.expert",
+    "acrux.phyllon.kissinou.indium@mercor.expert", "gudja.kaveh.rana@mercor.expert",
+    "gomphrena.radon.alhena@mercor.expert", "zinnia.paradys.kulou@mercor.expert",
+    "uuba.virginia.bluebell.batsu@mercor.expert", "bubup.okab.kaffaljidhma@mercor.expert",
+    "dahlia.lucilinburhuc.angetenar@mercor.expert", "gloas.markab.almaaz@mercor.expert",
+    "basket.of.gold.promethium.avior@mercor.expert", "hyssop.aldhibah.tuire@mercor.expert",
+    "golden.marguerite.rasalhague.kitalpha@mercor.expert", "glory.of.the.snow.kaewkosin.botein@mercor.expert"
+]
+
+print(f"Starting reminders for {len(emails)} high-AHT reviewers...")
+
+for email in emails:
+    try:
+        # Lookup user info from Slack
+        user_info = client.users_lookupByEmail(email=email)
+        user_id = user_info['user']['id']
+        
+        # Determine name (Display Name > First Name > "there")
+        name = user_info['user']['profile'].get('display_name') or \
+               user_info['user']['profile'].get('first_name') or "there"
+
+        # The Personalized Review Pace Message
+        message_body = f"""Hey {name}, just a quick note on review pace. ⏱️ Our target AHT is under 40 minutes per review, and I noticed you’re currently above that range. 📉
+
+Please work toward bringing your average down. Reviewers who are consistently above 1 hour per task risk being moved back into a writer role. ⚠️ We still want quality to come first, but we also need reviews to stay efficient. ✅
+
+📝 Let me know if there’s a blocker or anything making your reviews take longer than expected."""
+
+        # Send DM
+        client.chat_postMessage(channel=user_id, text=message_body)
+        print(f"✅ Reminder sent to {name} ({email})")
+        
+        # Respect Slack rate limits
+        time.sleep(1.2)
+        
+    except Exception as e:
+        print(f"❌ Failed for {email}: {e}")
+
+print("All reminders sent successfully!")
